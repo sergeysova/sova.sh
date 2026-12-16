@@ -2,14 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 const fields = [
   ['Accepted changes per month', 1200],
-  ['Fully loaded hourly cost (€)', 60],
+  ['Hourly cost incl. benefits (€)', 60],
   ['Minutes per change today', 15],
   ['Minutes per change with AI', 10],
-  ['Monthly costs retired (€)', 0],
+  ['Monthly bills you can drop (€)', 0],
   ['AI cost per change (€)', 0.5],
   ['Support and licenses per month (€)', 900],
   ['One-time rollout cost (€)', 9000],
-  ['Saved hours that cut spending (%)', 0],
+  ['Share of hours that cut spending (%)', 0],
 ] as const;
 ---
 
@@ -19,11 +19,11 @@ const fields = [
 >
   <main id="main-content" class="site-container">
     <div>
-      <p class="eyebrow">Interactive tool &nbsp; / &nbsp; AI adoption</p>
+      <p class="eyebrow">AI cost calculator</p>
       <h1>What do saved hours buy?</h1>
       <p class="lead">
-        Compare the same volume and quality of work. This example uses illustrative figures in
-        euros. Your inputs stay in this browser.
+        Try changing the time per task or the cost of AI. You’ll see how many hours you get back and
+        how much money stays in your budget. The example uses euros and runs in your browser.
       </p>
     </div>
     <div class="estimate">
@@ -33,6 +33,7 @@ const fields = [
             <label>
               {label}
               <input
+                aria-describedby={i === 8 ? 'hours-tip' : undefined}
                 required
                 type="number"
                 min={i === 0 ? 1 : 0}
@@ -44,8 +45,13 @@ const fields = [
           ))
         }
         <button type="reset">Reset example</button>
+        <p id="hours-tip">
+          Keep the share at 0% if payroll stays the same. Try 50% if half the time saved comes off a
+          contractor’s bill.
+        </p>
+        <a class="jump" href="#results">See the result ↓</a>
       </form>
-      <section aria-live="polite" id="results" aria-label="Estimated impact">
+      <section aria-live="polite" tabindex="-1" id="results" aria-label="Estimated impact">
         <noscript>Enable JavaScript to run the calculation locally.</noscript>
       </section>
     </div>
@@ -58,9 +64,9 @@ const fields = [
       </p>
       <h2>Separate capacity from cash</h2>
       <p>
-        Use 0% for a salaried team with a fixed budget. Try 50% if half the time saved comes off a
-        contractor invoice at the hourly rate above. Extra hours are conservatively charged at the
-        full rate.
+        An hour saved can free someone up to tackle the next feature while leaving payroll
+        unchanged. For this estimate, extra hours cost the full hourly rate. Compare the same volume
+        and quality of work in both cases.
       </p>
       <p>
         Year-one cash ROI divides net cash savings by total rollout and operating spend over 12
@@ -77,9 +83,14 @@ const fields = [
   const number = new Intl.NumberFormat('en', {maximumFractionDigits: 2});
   const euros = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR'});
   function calculate() {
-    if (!form.checkValidity()) {
+    const invalid = inputs.find((input) => !input.validity.valid);
+    if (invalid) {
       results.textContent =
-        'Enter non-negative costs and times, at least one whole change and a percentage from 0 to 100.';
+        invalid === inputs[8]
+          ? 'Enter a share between 0 and 100%.'
+          : invalid === inputs[0]
+            ? 'Enter a whole number of changes, at least 1.'
+            : 'Fill in all costs and times with zero or a positive number.';
       return;
     }
     const [count, rate, before, after, retired, variable, fixed, setup, percent] = inputs.map(
@@ -124,7 +135,7 @@ const fields = [
 </script>
 <style>
   main {
-    padding-top: 4rem;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
   h1 {
     font: 300 clamp(2.5rem, 5vw, 4.4rem)/1.12 var(--font-display);
@@ -145,15 +156,16 @@ const fields = [
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    font-size: 0.96rem;
+    font-size: 1rem;
+    min-width: 0;
   }
   input,
   button {
-    border: 1px solid #45404f;
+    border: 1px solid var(--color-control);
     border-radius: 0.45rem;
     padding: 0.8rem;
     width: 100%;
-    background: #151319;
+    background: var(--color-surface);
     margin-top: 0.5rem;
     font: 1.1rem var(--font-mono);
   }
@@ -167,10 +179,10 @@ const fields = [
     border-color: var(--color-lavender);
   }
   #results {
-    background: #1b1525;
+    background: var(--color-result);
     border-radius: 1rem;
-    padding: 1.5rem 2rem;
-    color: #ccc1db;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    color: var(--color-result-label);
     font-size: 0.95rem;
     overflow-wrap: anywhere;
   }
@@ -181,7 +193,7 @@ const fields = [
   #results :global(strong) {
     display: block;
     font: 500 1.28rem/1.6 var(--font-mono);
-    color: white;
+    color: var(--color-text);
   }
   #results :global(div:first-child strong) {
     color: var(--color-lavender);
@@ -190,9 +202,32 @@ const fields = [
   .reading {
     max-width: 70ch;
   }
+  #hours-tip {
+    grid-column: 1/-1;
+    font-size: 0.97rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .jump {
+    display: none;
+  }
+  input:user-invalid {
+    border-color: #ffaf94;
+  }
+  .reading h2:first-child {
+    margin-top: 0;
+  }
+  #results :global(div:last-child) {
+    border-bottom: 0;
+  }
   @media (max-width: 830px) {
     .estimate {
       grid-template-columns: 1fr;
+    }
+    .jump {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
     form {
       gap: 1rem;

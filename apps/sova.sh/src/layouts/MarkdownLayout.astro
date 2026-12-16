@@ -12,14 +12,14 @@ const {frontmatter} = Astro.props;
 >
   <main id="main-content" class="reading-shell">
     <div class="go-back">
-      <a class="back-link" href="/"> ↵ Go home </a>
+      <a class="back-link" href="/history/"> ← Back to the archive </a>
     </div>
     <h1 class="display-title">{frontmatter.title}</h1>
     <div class="reading markdown">
       <slot />
     </div>
     <div class="go-back mt-10">
-      <a class="back-link" href="/"> ↵ Go home </a>
+      <a class="back-link" href="/history/"> ← Back to the archive </a>
     </div>
   </main>
 </Layout>

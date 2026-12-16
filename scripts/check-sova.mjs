@@ -15,6 +15,16 @@ for (const route of ['', 'pilot/', 'tools/roi/', 'history/']) {
   assert.ok(html.includes(`rel="canonical" href="https://sova.sh/${route}"`), route);
   assert.ok(html.includes('href="mailto:hello@sova.sh"'), route);
   assert.doesNotMatch(html, /gtag\/js\?id=undefined|href="[^"]*sergeysova\.com|hreflang=/);
-  if (route !== 'history/') assert.doesNotMatch(html, /[а-яё]/i);
+  if (route === 'history/') {
+    assert.doesNotMatch(html, /data-invited=/);
+    const guestLinks = html.match(/<a [^>]*class="record invited"[^>]*>.*?<\/a>/gs) ?? [];
+    assert.ok(guestLinks.some((link) => link.includes('Frontend Weekend #142')));
+    for (const link of guestLinks) {
+      assert.match(link, /<time [^>]*datetime=/);
+      assert.match(link, /<span[^>]*class="guest"[^>]*>Guest appearance<\/span>/);
+    }
+  } else {
+    assert.doesNotMatch(html, /[а-яё]/i);
+  }
 }
 console.log('English profile, canonical routes and deployment matrix OK.');

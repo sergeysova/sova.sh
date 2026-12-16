@@ -8,11 +8,11 @@ import Layout from '../layouts/Layout.astro';
 >
   <main class="reading-shell" id="main-content">
     <div>
-      <p class="eyebrow">Pilot design &nbsp; / &nbsp; Developer productivity</p>
+      <p class="eyebrow">A four-week pilot</p>
       <h1>Can an AI agent beat a simple generator?</h1>
       <p class="lead">
-        Take a task your team repeats every week. Measure the cost of getting it through review and
-        into production. Here’s how I’d run the comparison.
+        Imagine your team adds a new API endpoint every week. An AI agent can write the first draft
+        in minutes. By the time someone has reviewed, fixed and shipped it, are you still ahead?
       </p>
       <div class="reading">
         <h2>Week 1 · Agree on a fair test</h2>
@@ -43,20 +43,19 @@ import Layout from '../layouts/Layout.astro';
           test.
         </p>
         <p>
-          My deliverable is a cost breakdown, a review of failures and a recommendation. If a
-          generator wins, use it. If the difference is unclear, collect more data. Check defects
-          again 14 days after the final release before expanding the pilot.
+          I’ll show you what each approach cost, where it failed and which one I’d keep. If the
+          generator wins, I’ll recommend it. If the difference is unclear, we’ll collect more data.
+          We’ll check for defects again 14 days after the final release before expanding the pilot.
         </p>
-        <h2>Bring one recurring task</h2>
+        <h2>What would you like to try?</h2>
         <p>
-          Tell me what the task involves, how often it happens and who reviews it. A short
-          description is enough. Keep customer data and proprietary code out of the message.
+          Tell me what your team does, how often and who reviews the work. A few sentences are
+          enough. Keep customer data and proprietary code out of the message.
         </p>
       </div>
       <div class="actions">
-        <a class="primary" href="mailto:hello@sova.sh?subject=AI%20pilot">Discuss a pilot</a><a
-          href="/tools/roi/">Estimate costs →</a
-        >
+        <a class="primary" href="mailto:hello@sova.sh?subject=AI%20pilot">Email me about a pilot</a
+        ><a href="/tools/roi/">Estimate costs →</a>
       </div>
     </div>
   </main>
@@ -65,6 +64,6 @@ import Layout from '../layouts/Layout.astro';
   h1 {
     font: 300 clamp(2.5rem, 5vw, 4.3rem)/1.13 var(--font-display);
     letter-spacing: -0.04em;
-    margin: 1rem 0 2rem;
+    margin: 0.9rem 0 1.4rem;
   }
 </style>
