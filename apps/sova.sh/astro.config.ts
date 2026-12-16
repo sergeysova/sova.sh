@@ -17,7 +17,7 @@ dotenv.config({path: '../../.env'});
 
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.PUBLIC_SITE,
+  site: process.env.PUBLIC_SITE || 'https://sova.sh',
 
   // Keep HTML-aware whitespace from Astro 5/6 so inline spacing does not collapse.
   compressHTML: true,

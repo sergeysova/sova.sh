@@ -1,214 +1,175 @@
 ---
-import {getCollection} from 'astro:content';
-
-import IconMicrophone from '../assets/icons/microphone.svg?url';
-import IconNews from '../assets/icons/news.svg?url';
-import IconNotes from '../assets/icons/notes.svg?url';
-import IconYoutube from '../assets/icons/youtube.svg?url';
-
 import Layout from '../layouts/Layout.astro';
-
-import Articles from '../components/Articles.astro';
-import Section from '../components/Section.astro';
-import News from '../components/News.astro';
-import Podcasts from '../components/Podcasts.astro';
-import Videos from '../components/Videos.astro';
-
-import IfLang from '../components/IfLang.astro';
-import LinkTo from '../components/LinkTo.astro';
-
-import {getUniqueArticles} from '../data/forem';
-import {getVideos} from '../data/youtube';
-import {getEpisodes} from '../data/podcast';
-import {getNews} from '../data/news';
-import {getPages} from '../data/markdown';
-import {switchLang} from '../lib/language';
-
-const COUNT_OF_CONTENT = 6;
-
-const [forem, pages, videos, episodes, news, projects, interests] = await Promise.all([
-  getUniqueArticles(),
-  getPages(),
-  getVideos(),
-  getEpisodes(),
-  getNews(),
-  getCollection('projects'),
-  getCollection('interests'),
-]);
-
-const articles = [...forem, ...pages]
-  .sort((a, b) => new Date(b.published_at).valueOf() - new Date(a.published_at).valueOf())
-  .slice(0, COUNT_OF_CONTENT);
-projects.sort((a, b) => a.data.order - b.data.order);
-interests.sort((a, b) => a.data.order - b.data.order);
+import Owl from '../components/Owl.astro';
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Sergey Sova',
+  url: 'https://sova.sh/',
+  sameAs: ['https://github.com/sergeysova', 'https://t.me/sergeysova'],
+  knowsAbout: ['AI adoption', 'Developer productivity', 'TypeScript', 'Effector'],
+};
 ---
 
 <Layout
-  description={switchLang({
-    en: "I'm open source developer, podcaster, effector contributor.",
-    ru: 'Я участник команды разработчиков effector, подкастер и frontend архитектор.',
-  })}
-  image="https://avatars.githubusercontent.com/u/5620073?v=4"
+  type="profile"
+  title="AI adoption for engineering teams"
+  description="Sergey Sova helps engineering leaders compare AI coding tools with existing workflows, measuring the cost and quality of reviewed changes."
 >
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   <main id="main-content" class="site-container">
-    <section class="site-hero">
-      <div class="about hero-copy">
-        <h1 class="display-title">
-          <IfLang equals="ru">Привет, я</IfLang>
-          <IfLang equals="en">My name is</IfLang>
-          <span class="hero-name">{switchLang({ru: 'Сергей Сова', en: 'Sergey Sova'})}</span>
-        </h1>
-        <p class="lead">
-          <IfLang equals="en">
-            I had made a bunch of packages for the effector ecosystem:
-            <LinkTo name="patronum" />,
-            <LinkTo name="inspector" />, etc. <br />
-            I have a podcast on Russian, made <LinkTo name="twitter" />, and <LinkTo
-              name="telegram"
-            /> with 3K+ subscribers in total.
-            <br />My open-source contributions feed is available on <LinkTo name="github" />.
-          </IfLang>
-          <IfLang equals="ru">
-            Я сделал несколько пакетов для экосистемы effector:
-            <LinkTo name="patronum" />,
-            <LinkTo name="inspector" /> и т.д.
-            <br />У меня есть подкаст на русском, собрал в <LinkTo name="twitter" /> и <LinkTo
-              name="telegram"
-            /> больше 3 тыс. подписчиков. Мой вклад в open-source можно посмотреть на странице <LinkTo
-              name="github"
-            />.
-          </IfLang>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Sergey Sova &nbsp; / &nbsp; AI systems engineer</p>
+        <h1>Is AI paying off<br />for <em>your team?</em></h1>
+        <p class="summary">
+          I help engineering leaders measure what AI coding tools actually save, from the first
+          prompt through review, rework and release.
         </p>
-        <IfLang equals="ru">
-          <p class="lead">
-            А также много говорю об effector, пишу на React всё самое сложное, руковожу фронтендом,
-            практикую ночной Rust.
+        <div class="actions">
+          <a class="primary" href="/pilot/">Plan a pilot <span>→</span></a><a href="/tools/roi/"
+            >Calculate ROI</a
+          >
+        </div>
+      </div>
+      <div class="illustration"><Owl /></div>
+    </section>
+    <section id="work" class="split">
+      <div><p class="eyebrow">Background</p><h2>Selected work</h2></div>
+      <div>
+        <article>
+          <h3>BigMotion.ai</h3><p>
+            I designed the frontend architecture for an AI video generation pipeline and integrated
+            Cloudflare infrastructure. To assess its economics, I’d start with the cost per
+            successful export, including failed attempts.
           </p>
-        </IfLang>
+        </article>
+        <article>
+          <h3>Engineering leadership</h3><p>
+            As Deputy CTO at Haiku, I guided five React and TypeScript teams. One of my projects was
+            shortening the path from a translation request to a shipped change with Crowdin.
+          </p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/effector/patronum">Patronum</a></h3><p>
+            I created this library of reusable operators for Effector. It recorded <a
+              href="https://api.npmjs.org/downloads/point/2026-11-16:2026-12-15/patronum"
+              >1.25 million npm downloads</a
+            > from November 16 to December 15, 2026, including automated installs.
+          </p>
+        </article>
       </div>
     </section>
-
-    <p class="about locale-note">
-      <IfLang equals="en">
-        Этот сайт также доступен на <a href="https://sova.sh">русском языке</a>.
-      </IfLang>
-      <IfLang equals="ru">
-        This site is also available in <a href="https://sergeysova.com">English</a>.
-      </IfLang>
-    </p>
-
-    <nav class="flex gap-2" aria-label={switchLang({en: 'Page sections', ru: 'Разделы страницы'})}>
-      <div class="section-nav">
-        <a href="#projects" class="section-link">
-          <span>{switchLang({en: 'Projects', ru: 'Проекты'})}</span>
-        </a>
-        <a href="#interests" class="section-link">
-          <span>{switchLang({en: 'Interests', ru: 'Интересы'})}</span>
-        </a>
-        <a href="#status" class="section-link">
-          <span>{switchLang({en: 'Status', ru: 'Сейчас'})}</span>
-        </a>
-        <a href="#articles" class="section-link">
-          <img src={IconNotes} alt="" aria-hidden="true" />
-          <span>{switchLang({en: 'Articles', ru: 'Статьи'})}</span>
-        </a>
-        <a href="#news" class="section-link">
-          <img src={IconNews} alt="" aria-hidden="true" />
-          <span>{switchLang({en: 'News', ru: 'Рассылка'})}</span>
-        </a>
-        <a href="#podcast" class="section-link">
-          <img src={IconMicrophone} alt="" aria-hidden="true" />
-          <span>{switchLang({en: 'Podcast', ru: 'Подкаст'})}</span>
-        </a>
-        <a href="#youtube" class="section-link">
-          <img src={IconYoutube} alt="" aria-hidden="true" />
-          <span>Youtube</span>
-        </a>
+    <section class="split">
+      <div><p class="eyebrow">Field notes</p><h2>Start here</h2></div>
+      <div>
+        <article>
+          <h3><a href="/pilot/">Can an AI agent beat a simple generator? →</a></h3><p>
+            A pilot design for TypeScript teams, with review time, defects and the cost of failed
+            attempts included.
+          </p>
+        </article>
+        <article>
+          <h3><a href="/tools/roi/">What are 100 hours worth? →</a></h3><p>
+            Try a worked example. Adjust the share of saved hours that actually reduces a contractor
+            invoice.
+          </p>
+        </article>
+        <article>
+          <h3><a href="/history/">Publication archive →</a></h3><p>
+            Writing, interviews and talks on software architecture and open source. Some earlier
+            material is in Russian.
+          </p>
+        </article>
       </div>
-    </nav>
-
-    <section class="directory-section" id="status" aria-labelledby="status-title">
-      <h2 id="status-title">{switchLang({en: 'Current focus', ru: 'Сейчас'})}</h2>
-      <p>
-        {
-          switchLang({
-            en: 'Open-source development in the Effector ecosystem.',
-            ru: 'Разработка open source для экосистемы Effector.',
-          })
-        }
-      </p>
     </section>
-
-    <section class="directory-section" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">{switchLang({en: 'Projects', ru: 'Проекты'})}</h2>
-      <ul class="project-list">
-        {
-          projects.map((project) => (
-            <li>
-              <a href={project.data.url} target="_blank" rel="noopener">
-                <strong>{project.data.title}</strong>
-                <span>{switchLang(project.data.description)}</span>
-                <span class="project-link">{switchLang({en: 'GitHub', ru: 'GitHub'})}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+    <section class="split">
+      <h2>Get in touch</h2>
+      <div>
+        <p>
+          Tell me about one recurring engineering task, how often it comes up and where the team
+          loses time. Please leave out private code and customer data.
+        </p><div class="actions">
+          <a class="primary" href="mailto:hello@sova.sh">hello@sova.sh</a>
+        </div>
+      </div>
     </section>
-
-    <section class="directory-section" id="interests" aria-labelledby="interests-title">
-      <h2 id="interests-title">{switchLang({en: 'Interests', ru: 'Интересы'})}</h2>
-      <ul class="interest-list">
-        {interests.map((interest) => <li>{switchLang(interest.data.title)}</li>)}
-      </ul>
-    </section>
-
-    <Section
-      id="articles"
-      title={{ru: 'Статьи', en: 'Articles'}}
-      links={[{text: 'Dev.to', url: 'https://dev.to/sergeysova'}]}
-    >
-      <Articles
-        articles={articles.map((source) => ({
-          title: source.title,
-          url: source.url,
-          description: source.description,
-          cover: source.cover_image,
-          published_at: source.published_at,
-        }))}
-      />
-    </Section>
-
-    <Section
-      id="news"
-      title={{ru: 'Рассылка', en: 'Newsletter'}}
-      description={{
-        ru: 'Email-рассылка с подборками статей, новостей и инструментов для web-разработчиков.',
-        en: 'Email newsletter with a selection of articles, news and tools for web developers.',
-      }}
-      links={[{text: {ru: 'Прочесть все', en: 'Read all'}, url: 'https://news.sova.sh'}]}
-    >
-      <News news={news.slice(0, COUNT_OF_CONTENT)} />
-    </Section>
-
-    <Section
-      id="podcast"
-      title={{ru: 'Подкаст', en: 'Podcast'}}
-      description={{
-        ru: 'Нерегулярные выпуски подкаста «Под куполом» это записи моих размышлений об устройстве мира, личных переживаний и открытии нового в формате ночных посиделок.',
-        en: 'The occasional podcast “Under the Dome” is a recording of my reflections on the world is being, personal experiences, and favorite discoveries in the format of midnight insights.',
-      }}
-      links={[{text: {ru: 'Прослушать все', en: 'Listen all'}, url: 'https://podcast.sova.sh/'}]}
-    >
-      <Podcasts episodes={episodes.slice(0, COUNT_OF_CONTENT)} />
-    </Section>
-
-    <Section
-      id="youtube"
-      title="YouTube"
-      links={[{text: {ru: 'Посмотреть все', en: 'View all'}, url: 'https://www.youtube.com/@sova'}]}
-    >
-      <Videos videos={videos.slice(0, COUNT_OF_CONTENT)} />
-    </Section>
   </main>
 </Layout>
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    padding: clamp(4rem, 7.5vw, 7.5rem) 0 2.5rem;
+  }
+  .illustration {
+    background: radial-gradient(ellipse, #ab72ff17, transparent 68%);
+    margin-right: -2%;
+  }
+  h1 {
+    font: 300 clamp(3.3rem, 6.45vw, 5.9rem)/1.12 var(--font-display);
+    letter-spacing: -0.055em;
+    margin: 1.5rem 0;
+  }
+  em {
+    color: var(--color-lavender);
+    font-style: normal;
+  }
+  .summary {
+    max-width: 46ch;
+    color: #bdbbc4;
+    font-size: clamp(1.13rem, 1.55vw, 1.33rem);
+    line-height: 1.55;
+  }
+  .split {
+    border-top: 1px solid var(--color-line);
+    padding: 3.2rem 0 1rem;
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 2rem;
+  }
+  .split p:not(.eyebrow) {
+    color: var(--color-muted);
+    max-width: 62ch;
+    font-size: 1.1rem;
+  }
+  article + article {
+    border-top: 1px solid var(--color-line);
+    margin-top: 1.6rem;
+    padding-top: 1.6rem;
+  }
+  h2 {
+    font: 300 clamp(2rem, 3vw, 3rem)/1.18 var(--font-display);
+    letter-spacing: -0.035em;
+    margin-top: 0.8rem;
+  }
+  h3 {
+    font-size: 1.38rem;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  @media (max-width: 760px) {
+    .intro,
+    .split {
+      grid-template-columns: 1fr;
+    }
+    .intro {
+      padding: 3.2rem 0 0;
+    }
+    .illustration {
+      width: min(80%, 320px);
+      margin: 1.5rem auto 0;
+    }
+    h1 {
+      font-size: clamp(2.45rem, 10.3vw, 4.7rem);
+    }
+    .split {
+      padding-top: 2rem;
+      gap: 1.5rem;
+    }
+  }
+</style>

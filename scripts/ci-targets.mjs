@@ -27,7 +27,7 @@ function isDocumentation(path) {
 
 function addAppTargets(targets, app) {
   for (const [name, target] of Object.entries(TARGETS)) {
-    if (target.appGroup === app) targets.add(name);
+    if (ALL.has(name) && target.appGroup === app) targets.add(name);
   }
 }
 
@@ -139,7 +139,7 @@ async function main() {
   if (event === 'schedule') {
     selected = new Set(TARGET_NAMES.filter((target) => TARGETS[target].refreshExternalData));
   } else if (event === 'workflow_dispatch') {
-    selected = new Set(TARGETS);
+    selected = new Set(TARGET_NAMES);
   } else {
     const baselines = await lastSuccessfulTargetCommits({
       repository: process.env.GITHUB_REPOSITORY,

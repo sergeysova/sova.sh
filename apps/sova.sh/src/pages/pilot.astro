@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="AI coding pilot"
+  description="Compare a coding agent with a template generator and your existing process on reviewed TypeScript changes."
+>
+  <main class="reading-shell" id="main-content">
+    <div>
+      <p class="eyebrow">Pilot design &nbsp; / &nbsp; Developer productivity</p>
+      <h1>Can an AI agent beat a simple generator?</h1>
+      <p class="lead">
+        Take a task your team repeats every week. Measure the cost of getting it through review and
+        into production. Here’s how I’d run the comparison.
+      </p>
+      <div class="reading">
+        <h2>Week 1 · Agree on a fair test</h2>
+        <p>
+          For a TypeScript team that regularly adds service endpoints, I’d start with 30 small
+          changes of comparable difficulty. We’d agree on acceptance tests, review criteria and a
+          cost ceiling before anyone writes code.
+        </p>
+        <p>
+          We’d split tasks across the current workflow, a template generator and an AI agent using
+          the same templates. Balance difficulty and experience across the groups. Thirty tasks can
+          reveal problems, but the sample may be too small for a rollout decision.
+        </p>
+        <h2>Weeks 2–3 · Track the whole change</h2>
+        <p>
+          Start with isolated fixtures. Use only approved models and data, set a spending limit and
+          require human review before merging. Keep a way to switch back immediately.
+        </p>
+        <p>
+          Record development time, review, fixes, CI, model usage and abandoned attempts. Compare
+          elapsed time separately from hands-on work. A fast first draft can still leave a reviewer
+          with an hour of repairs.
+        </p>
+        <h2>Week 4 · Decide what to keep</h2>
+        <p>
+          Divide the total cost of all attempts in each group by the number of accepted changes.
+          Report rejection rates alongside that number. If no changes pass, the workflow fails the
+          test.
+        </p>
+        <p>
+          My deliverable is a cost breakdown, a review of failures and a recommendation. If a
+          generator wins, use it. If the difference is unclear, collect more data. Check defects
+          again 14 days after the final release before expanding the pilot.
+        </p>
+        <h2>Bring one recurring task</h2>
+        <p>
+          Tell me what the task involves, how often it happens and who reviews it. A short
+          description is enough. Keep customer data and proprietary code out of the message.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="primary" href="mailto:hello@sova.sh?subject=AI%20pilot">Discuss a pilot</a><a
+          href="/tools/roi/">Estimate costs →</a
+        >
+      </div>
+    </div>
+  </main>
+</Layout>
+<style>
+  h1 {
+    font: 300 clamp(2.5rem, 5vw, 4.3rem)/1.13 var(--font-display);
+    letter-spacing: -0.04em;
+    margin: 1rem 0 2rem;
+  }
+</style>

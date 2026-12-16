@@ -1,0 +1,201 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const fields = [
+  ['Accepted changes per month', 1200],
+  ['Fully loaded hourly cost (€)', 60],
+  ['Minutes per change today', 15],
+  ['Minutes per change with AI', 10],
+  ['Monthly costs retired (€)', 0],
+  ['AI cost per change (€)', 0.5],
+  ['Support and licenses per month (€)', 900],
+  ['One-time rollout cost (€)', 9000],
+  ['Saved hours that cut spending (%)', 0],
+] as const;
+---
+
+<Layout
+  title="AI ROI calculator"
+  description="Estimate time savings, cash flow, payback and first-year ROI for a software engineering pilot."
+>
+  <main id="main-content" class="site-container">
+    <div>
+      <p class="eyebrow">Interactive tool &nbsp; / &nbsp; AI adoption</p>
+      <h1>What do saved hours buy?</h1>
+      <p class="lead">
+        Compare the same volume and quality of work. This example uses illustrative figures in
+        euros. Your inputs stay in this browser.
+      </p>
+    </div>
+    <div class="estimate">
+      <form id="inputs" autocomplete="off">
+        {
+          fields.map(([label, value], i) => (
+            <label>
+              {label}
+              <input
+                required
+                type="number"
+                min={i === 0 ? 1 : 0}
+                max={i === 8 ? 100 : undefined}
+                step={i === 0 ? 1 : 'any'}
+                value={value}
+              />
+            </label>
+          ))
+        }
+        <button type="reset">Reset example</button>
+      </form>
+      <section aria-live="polite" id="results" aria-label="Estimated impact">
+        <noscript>Enable JavaScript to run the calculation locally.</noscript>
+      </section>
+    </div>
+    <div class="reading">
+      <h2>Count review and rework</h2>
+      <p>
+        Include time and variable costs from failed attempts in each accepted change. Only count
+        retired expenses if those bills will actually stop. Leave out costs common to both
+        workflows.
+      </p>
+      <h2>Separate capacity from cash</h2>
+      <p>
+        Use 0% for a salaried team with a fixed budget. Try 50% if half the time saved comes off a
+        contractor invoice at the hourly rate above. Extra hours are conservatively charged at the
+        full rate.
+      </p>
+      <p>
+        Year-one cash ROI divides net cash savings by total rollout and operating spend over 12
+        identical months. The per-change comparison includes labor and recurring costs only.
+      </p>
+      <div class="actions"><a class="primary" href="/pilot/">Design a pilot →</a></div>
+    </div>
+  </main>
+</Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#inputs')!;
+  const results = document.querySelector<HTMLElement>('#results')!;
+  const inputs = Array.from(form.querySelectorAll('input'));
+  const number = new Intl.NumberFormat('en', {maximumFractionDigits: 2});
+  const euros = new Intl.NumberFormat('en', {style: 'currency', currency: 'EUR'});
+  function calculate() {
+    if (!form.checkValidity()) {
+      results.textContent =
+        'Enter non-negative costs and times, at least one whole change and a percentage from 0 to 100.';
+      return;
+    }
+    const [count, rate, before, after, retired, variable, fixed, setup, percent] = inputs.map(
+      (input) => input.valueAsNumber,
+    );
+    const hours = (count * (before - after)) / 60;
+    const recurring = count * variable + fixed;
+    const cash = hours * rate * (hours > 0 ? percent / 100 : 1) + retired - recurring;
+    const total = setup + 12 * recurring;
+    const net = 12 * cash - setup;
+    const rows = [
+      ['Year-one net cash flow', euros.format(net)],
+      [
+        'Cost per change · today → with AI',
+        euros.format((before * rate) / 60 + retired / count) +
+          ' → ' +
+          euros.format((after * rate) / 60 + recurring / count),
+      ],
+      ['Hours saved per month', number.format(hours)],
+      ['Monthly value including time', euros.format(hours * rate + retired - recurring)],
+      ['Monthly cash savings', euros.format(cash)],
+      ['Year-one cash ROI', total ? number.format((100 * net) / total) + '%' : 'No investment'],
+      [
+        'Payback period',
+        cash > 0 ? (setup ? number.format(setup / cash) + ' months' : 'Immediate') : 'No payback',
+      ],
+    ];
+    results.replaceChildren(
+      ...rows.map(([label, value]) => {
+        const row = document.createElement('div');
+        const amount = document.createElement('strong');
+        amount.textContent = value;
+        row.append(label, amount);
+        return row;
+      }),
+    );
+  }
+  form.addEventListener('input', calculate);
+  form.addEventListener('reset', () => setTimeout(calculate, 0));
+  form.addEventListener('submit', (event) => event.preventDefault());
+  calculate();
+</script>
+<style>
+  main {
+    padding-top: 4rem;
+  }
+  h1 {
+    font: 300 clamp(2.5rem, 5vw, 4.4rem)/1.12 var(--font-display);
+    letter-spacing: -0.04em;
+    margin: 1rem 0 1.5rem;
+  }
+  .estimate,
+  form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .estimate {
+    gap: 5vw;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.96rem;
+  }
+  input,
+  button {
+    border: 1px solid #45404f;
+    border-radius: 0.45rem;
+    padding: 0.8rem;
+    width: 100%;
+    background: #151319;
+    margin-top: 0.5rem;
+    font: 1.1rem var(--font-mono);
+  }
+  button {
+    align-self: end;
+    color: var(--color-lavender);
+    cursor: pointer;
+    font: 1rem var(--font-body);
+  }
+  button:hover {
+    border-color: var(--color-lavender);
+  }
+  #results {
+    background: #1b1525;
+    border-radius: 1rem;
+    padding: 1.5rem 2rem;
+    color: #ccc1db;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  #results :global(div) {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #3a3048;
+  }
+  #results :global(strong) {
+    display: block;
+    font: 500 1.28rem/1.6 var(--font-mono);
+    color: white;
+  }
+  #results :global(div:first-child strong) {
+    color: var(--color-lavender);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+  }
+  .reading {
+    max-width: 70ch;
+  }
+  @media (max-width: 830px) {
+    .estimate {
+      grid-template-columns: 1fr;
+    }
+    form {
+      gap: 1rem;
+    }
+  }
+</style>
