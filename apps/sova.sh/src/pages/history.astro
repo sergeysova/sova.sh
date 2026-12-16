@@ -1,6 +1,6 @@
 ---
 import dayjs from 'dayjs';
-import 'dayjs/locale/ru';
+
 import 'dayjs/locale/en';
 import LocaleData from 'dayjs/plugin/localeData';
 import LocalizedFormat from 'dayjs/plugin/localizedFormat';
@@ -28,11 +28,19 @@ interface HistoryRecord {
   invited: boolean;
 }
 
+const {DEVTO_API_KEY, YOUTUBE_API_KEY, SIMPLECAST_API_KEY} = import.meta.env;
+if (
+  process.env.REQUIRE_ARCHIVE_SOURCES === 'true' &&
+  !(DEVTO_API_KEY && YOUTUBE_API_KEY && SIMPLECAST_API_KEY)
+) {
+  throw new Error('Deployment requires all external archive sources.');
+}
+
 const [articles, pages, videos, episodes, news] = await Promise.all([
-  getUniqueArticles(),
+  DEVTO_API_KEY ? getUniqueArticles() : [],
   getPages(),
-  getVideos(),
-  getEpisodes(),
+  YOUTUBE_API_KEY ? getVideos() : [],
+  SIMPLECAST_API_KEY ? getEpisodes() : [],
   getNews(),
 ]);
 
@@ -87,7 +95,7 @@ episodes.forEach((episode) =>
 news.forEach((issue) =>
   records.push({
     type: 'news',
-    title: `Сова рассылает выпуск #${issue.id}`,
+    title: `Newsletter #${issue.id}`,
     description: issue.description,
     publishedAt: new Date(issue.publishedAt),
     url: issue.url,
@@ -106,7 +114,7 @@ const icon: {[key in HistoryRecord['type']]: string} = {
 
 dayjs.extend(LocaleData);
 dayjs.extend(LocalizedFormat);
-dayjs.locale(import.meta.env.PUBLIC_LANGUAGE);
+dayjs.locale('en');
 
 const articleTypeTitle: {[Key in HistoryRecord['type']]: string} = {
   article: switchLang({en: 'Article', ru: 'Статья'}),
@@ -118,7 +126,7 @@ const articleTypeTitle: {[Key in HistoryRecord['type']]: string} = {
 
 <Layout
   title={switchLang({
-    en: 'Publish history',
+    en: 'Publication archive',
     ru: 'История публикаций',
   })}
   description={switchLang({
@@ -127,7 +135,14 @@ const articleTypeTitle: {[Key in HistoryRecord['type']]: string} = {
   })}
 >
   <main id="main-content" class="history-page relative">
-    <h1 class="history-title">{switchLang({en: 'Publish history', ru: 'История публикаций'})}</h1>
+    <h1 class="history-title">
+      {switchLang({en: 'Publication archive', ru: 'История публикаций'})}
+    </h1>
+    <p>
+      Articles, talks and recordings in their original languages, including Russian. <a
+        href="/pilot/">See my current work on AI adoption →</a
+      >
+    </p>
     <div class="relative space-y-5">
       {
         records.map((record, index) => {

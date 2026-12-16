@@ -8,10 +8,17 @@ export const TARGETS = Object.freeze({
     environments: {production: 'sova'},
     refreshExternalData: true,
     smoke: {
-      routes: ['/', '/history'],
+      routes: ['/', '/history', '/tools/roi/', '/pilot/'],
+      language: 'en',
+      canonical: 'https://sova.sh/',
+      alternateLanguages: [],
       externalContent: [
-        {route: '/', source: 'Forem article', marker: 'href="https://dev.to/'},
-        {route: '/', source: 'YouTube video', marker: 'href="https://www.youtube.com/watch?v='},
+        {route: '/history', source: 'Forem article', marker: 'href="https://dev.to/'},
+        {
+          route: '/history',
+          source: 'YouTube video',
+          marker: 'href="https://www.youtube.com/watch?v=',
+        },
         {
           route: '/history',
           source: 'Simplecast episode',
@@ -93,7 +100,10 @@ export const TARGETS = Object.freeze({
   },
 });
 
-export const TARGET_NAMES = Object.keys(TARGETS);
+// Keep the old brand configuration for rollback, outside the deployment matrix.
+export const TARGET_NAMES = Object.keys(TARGETS).filter(
+  (name) => TARGETS[name].appGroup !== 'brand',
+);
 
 export function getTarget(name) {
   const target = TARGETS[name];

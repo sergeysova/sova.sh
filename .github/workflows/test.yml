@@ -34,3 +34,8 @@ jobs:
 
       - name: Test content helpers
         run: pnpm test
+
+      - name: Build and verify English Sova profile
+        run: |
+          pnpm --filter @sova-web/sova.sh build
+          node scripts/check-sova.mjs

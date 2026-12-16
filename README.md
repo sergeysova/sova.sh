@@ -8,8 +8,8 @@
 
 | Сайт                                  | Путь                   | Назначение                                     |
 | ------------------------------------- | ---------------------- | ---------------------------------------------- |
-| `sova.sh`                             | `apps/sova.sh`         | Русскоязычный индекс                           |
-| `sergeysova.com`, `ru.sergeysova.com` | `apps/sergeysova.com`  | Профессиональный бренд, отдельные EN/RU-сборки |
+| `sova.sh`                             | `apps/sova.sh`         | Англоязычный профиль и архив публикаций                           |
+| `sergeysova.com`, `ru.sergeysova.com` | `apps/sergeysova.com`  | Старые сборки, исключены из деплоя |
 | `news.sova.sh`                        | `apps/news-sova-sh`    | Архив рассылки, JSON- и RSS-эндпоинты          |
 | `podcast.sova.sh`                     | `apps/podcast-sova-sh` | Список эпизодов и страницы Simplecast          |
 

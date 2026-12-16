@@ -9,14 +9,11 @@ const {locale = 'ru', historyHref} = Astro.props;
 <footer class="site-footer site-container">
   <a class="site-wordmark" href="https://sova.sh">sova<span>.</span>sh</a>
   <nav aria-label={locale === 'ru' ? 'Дополнительные ссылки' : 'More links'}>
-    {
-      historyHref && (
-        <a href={historyHref}>{locale === 'ru' ? 'История публикаций' : 'Publish history'}</a>
-      )
-    }
+    {historyHref && <a href={historyHref}>{locale === 'ru' ? 'История публикаций' : 'Archive'}</a>}
+    <a href="mailto:hello@sova.sh">hello@sova.sh</a>
     <a href="https://t.me/sergeysova">Telegram</a>
     <a href="https://youtube.com/@sova">YouTube</a>
-    <a href="mailto:contact@sergeysova.com">Email</a>
+    <a href="https://github.com/sergeysova">GitHub</a>
   </nav>
   <small>© Sergey Sova</small>
 </footer>

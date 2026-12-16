@@ -1,6 +1,4 @@
 ---
-import {switchLang} from '../lib/language';
-import SiteHeader from '@sova-web/ui/SiteHeader.astro';
 import SiteFooter from '@sova-web/ui/SiteFooter.astro';
 import ThemeHead from '@sova-web/ui/ThemeHead.astro';
 import '../styles/global.css';
@@ -13,24 +11,13 @@ export interface Props {
   locale?: 'ru' | 'en';
 }
 
-const siteName = switchLang({
-  ru: 'Сергей Сова',
-  en: 'Sergey Sova',
-});
-
-const {
-  title,
-  description,
-  type = 'website',
-  image,
-  locale = import.meta.env.PUBLIC_LANGUAGE,
-} = Astro.props;
+const siteName = 'Sergey Sova';
+const tag = import.meta.env.PUBLIC_GTAG;
+const analytics = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(tag ?? '');
+const {title, description, type = 'website', image, locale = 'en'} = Astro.props;
 const realLocale = locale === 'ru' ? 'ru_RU' : 'en_US';
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
-const canonicalUrl = new URL(
-  Astro.url.pathname,
-  import.meta.env.PUBLIC_SITE || Astro.url.origin,
-).toString();
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://sova.sh').toString();
 
 const gtagSource = `window.dataLayer = window.dataLayer || [];
 function gtag() {
@@ -38,7 +25,7 @@ function gtag() {
 }
 gtag('js', new Date());
 
-gtag('config', '${import.meta.env.PUBLIC_GTAG}');`.replace(/\n+/gim, '');
+gtag('config', '${tag}');`.replace(/\n+/gim, '');
 ---
 
 <!doctype html>
@@ -54,7 +41,7 @@ gtag('config', '${import.meta.env.PUBLIC_GTAG}');`.replace(/\n+/gim, '');
 
     {type !== 'website' ? <meta property="og:site_name" content={siteName} /> : null}
 
-    {description ? <meta property="description" content={description} /> : null}
+    {description ? <meta name="description" content={description} /> : null}
     {description ? <meta property="og:description" content={description} /> : null}
     {description ? <meta property="twitter:description" content={description} /> : null}
     <meta
@@ -66,32 +53,38 @@ gtag('config', '${import.meta.env.PUBLIC_GTAG}');`.replace(/\n+/gim, '');
     {image ? <meta property="og:image" content={image} /> : null}
     {image ? <meta property="twitter:image" content={image} /> : null}
 
-    <meta content="og:locale" content={realLocale} />
+    <meta property="og:locale" content={realLocale} />
     <meta property="og:url" content={canonicalUrl} />
     <link rel="canonical" href={canonicalUrl} />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:creator" content="@sova_original" />
-    <meta name="twitter:site" content="@sova_original" />
+    <meta name="twitter:creator" content="@sergeysova" />
+    <meta name="twitter:site" content="@sergeysova" />
 
     <link rel="me" href="https://techhub.social/@sergeysova" />
 
     <ThemeHead />
-    <script
-      is:inline
-      type={import.meta.env.PROD ? 'application/javascript' : 'skip'}
-      async
-      src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_GTAG}`}></script>
-    <script
-      is:inline
-      type={import.meta.env.PROD ? 'application/javascript' : 'skip'}
-      set:html={gtagSource}
-    />
+    {
+      analytics && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${tag}`} />
+          <script is:inline set:html={gtagSource} />
+        </>
+      )
+    }
   </head>
-
   <body>
-    <SiteHeader site="index" locale={locale} />
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header site-container">
+      <a class="site-wordmark" href="/">sova<span>.</span>sh</a>
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/pilot/">Pilot</a>
+        <a href="/tools/roi/">Calculator</a>
+        <a href="/history/">Archive</a>
+      </nav>
+    </header>
     <slot />
-    <SiteFooter locale={locale} historyHref="/history" />
+    <SiteFooter locale="en" historyHref="/history/" />
   </body>
 </html>
