@@ -11,6 +11,7 @@ export interface Props {
   locale?: 'ru' | 'en';
 }
 
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
 const siteName = 'Sergey Sova';
 const tag = import.meta.env.PUBLIC_GTAG;
 const analytics = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(tag ?? '');
@@ -79,9 +80,13 @@ gtag('config', '${tag}');`.replace(/\n+/gim, '');
       <a class="site-wordmark" href="/">sova<span>.</span>sh</a>
       <nav aria-label="Main">
         <a href="/#work">Work</a>
-        <a href="/pilot/">Pilot</a>
-        <a href="/tools/roi/">Calculator</a>
-        <a href="/history/">Archive</a>
+        <a href="/pilot/" aria-current={currentPath === '/pilot' ? 'page' : undefined}>Pilot</a>
+        <a href="/tools/roi/" aria-current={currentPath === '/tools/roi' ? 'page' : undefined}
+          >Calculator</a
+        >
+        <a href="/history/" aria-current={currentPath === '/history' ? 'page' : undefined}
+          >Archive</a
+        >
       </nav>
     </header>
     <slot />

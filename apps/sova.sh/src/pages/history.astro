@@ -1,22 +1,10 @@
 ---
-import dayjs from 'dayjs';
-
-import 'dayjs/locale/en';
-import LocaleData from 'dayjs/plugin/localeData';
-import LocalizedFormat from 'dayjs/plugin/localizedFormat';
-
 import Layout from '../layouts/Layout.astro';
-import IconMicrophone from '../assets/icons/microphone.svg?url';
-import IconNews from '../assets/icons/news.svg?url';
-import IconNotes from '../assets/icons/notes.svg?url';
-import IconYoutube from '../assets/icons/youtube.svg?url';
-
 import {getUniqueArticles} from '../data/forem';
 import {getPages} from '../data/markdown';
 import {getVideos} from '../data/youtube';
 import {getEpisodes} from '../data/podcast';
 import {getNews} from '../data/news';
-import {switchLang} from '../lib/language';
 import {invitedContent} from '@sova-web/content';
 
 interface HistoryRecord {
@@ -105,224 +93,205 @@ news.forEach((issue) =>
 
 records.sort((a, b) => b.publishedAt.valueOf() - a.publishedAt.valueOf());
 
-const icon: {[key in HistoryRecord['type']]: string} = {
-  article: IconNotes,
-  video: IconYoutube,
-  podcast: IconMicrophone,
-  news: IconNews,
-};
+const byYear = Map.groupBy(records, (record) => record.publishedAt.getUTCFullYear());
+const dateLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const formats = {article: 'Article', video: 'Video', news: 'Newsletter', podcast: 'Podcast'};
 
-dayjs.extend(LocaleData);
-dayjs.extend(LocalizedFormat);
-dayjs.locale('en');
-
-const articleTypeTitle: {[Key in HistoryRecord['type']]: string} = {
-  article: switchLang({en: 'Article', ru: 'Статья'}),
-  news: switchLang({en: 'Newsletter issue', ru: 'Новостной выпуск'}),
-  podcast: switchLang({en: 'Podcast episode', ru: 'Выпуск подкаста'}),
-  video: switchLang({en: 'Video', ru: 'Видео'}),
-};
+function excerpt(description: string) {
+  const text = description.replace(/\s+/g, ' ').trim();
+  if (text.length <= 170) return text;
+  return (
+    text
+      .slice(0, 170)
+      .replace(/\s+\S*$/, '')
+      .trimEnd() + '…'
+  );
+}
 ---
 
 <Layout
-  title={switchLang({
-    en: 'Publication archive',
-    ru: 'История публикаций',
-  })}
-  description={switchLang({
-    en: 'All my published content in chronological order',
-    ru: 'Весь мой контент в хронологическом порядке',
-  })}
+  title="Publication archive"
+  description="Articles, talks, podcasts and newsletters by Sergey Sova, in their original languages."
 >
-  <main id="main-content" class="history-page relative">
-    <h1 class="history-title">
-      {switchLang({en: 'Publication archive', ru: 'История публикаций'})}
-    </h1>
-    <p>
-      Articles, talks and recordings in their original languages, including Russian. <a
-        href="/pilot/">See my current work on AI adoption →</a
-      >
-    </p>
-    <div class="relative space-y-5">
-      {
-        records.map((record, index) => {
-          const recordYear = record.publishedAt.getUTCFullYear();
-          const recordMonth = record.publishedAt.getUTCMonth();
-          const previousYear = records[index - 1]?.publishedAt.getUTCFullYear() ?? recordYear + 1;
-          const previousMonth = records[index - 1]?.publishedAt.getUTCMonth() ?? recordMonth + 1;
-          return (
-            <Fragment>
-              {recordYear !== previousYear ? (
-                <h2 class="year">
-                  <a href={`#r-${recordYear}`} id={`r-${recordYear}`}>
-                    {recordYear}
-                  </a>
-                </h2>
-              ) : null}
-              {recordMonth !== previousMonth || recordYear !== previousYear ? (
-                <h3 class="month-heading">
+  <main class="site-container" id="main-content">
+    <header>
+      <h1>Publication archive</h1>
+      <p class="lead">
+        My writing, talks and podcast appearances over the years. I’ve kept each entry in its
+        original language, including Russian.
+      </p>
+      <nav aria-label="Jump to year">
+        {Array.from(byYear.keys(), (year) => <a href={`#r-${year}`}>{year}</a>)}
+      </nav>
+    </header>
+    {
+      Array.from(byYear, ([year, entries]) => (
+        <section aria-labelledby={`r-${year}`}>
+          <h2 id={`r-${year}`}>
+            <a href={`#r-${year}`}>{year}</a>
+          </h2>
+          <ul>
+            {entries.map((record, index) => {
+              const month = record.publishedAt.getUTCMonth();
+              const startsMonth = entries[index - 1]?.publishedAt.getUTCMonth() !== month;
+              return (
+                <li id={startsMonth ? `r-${year}-${month}` : undefined}>
                   <a
-                    href={`#r-${recordYear}-${recordMonth}`}
-                    id={`r-${recordYear}-${recordMonth}`}
-                    class="month capitalize"
+                    class:list={['record', {invited: record.invited}]}
+                    data-type={record.type}
+                    href={record.url}
                   >
-                    {dayjs(record.publishedAt).format('MMMM')}
+                    <div class="details">
+                      <time datetime={record.publishedAt.toISOString()}>
+                        {dateLabel.format(record.publishedAt)}
+                      </time>
+                      <span>{formats[record.type]}</span>
+                      {record.invited && <span class="guest">Guest appearance</span>}
+                    </div>
+                    <h3 lang={/[а-яё]/i.test(record.title) ? 'ru' : 'en'}>{record.title}</h3>
+                    {record.description && (
+                      <p lang={/[а-яё]/i.test(record.description) ? 'ru' : 'en'}>
+                        {excerpt(record.description)}
+                      </p>
+                    )}
                   </a>
-                </h3>
-              ) : null}
-              <a
-                data-type={record.type}
-                data-invited={switchLang({en: 'invited', ru: 'приглашен'})}
-                class:list={[
-                  'record z-50',
-                  {
-                    invited: record.invited,
-                  },
-                ]}
-                href={record.url}
-                rel="noopener"
-                target="_blank"
-              >
-                <div class="flex space-x-2 px-4 text-xl">
-                  <img
-                    src={icon[record.type]}
-                    class="inline-block w-5"
-                    title={articleTypeTitle[record.type]}
-                    alt=""
-                  />
-                  <span>{record.title}</span>
-                </div>
-                <span class="pr-4 pl-12 text-sm">{dayjs(record.publishedAt).format('LL')}</span>
-                <p class="pr-4 pl-12">{record.description}</p>
-              </a>
-            </Fragment>
-          );
-        })
-      }
-      <div class="line"></div>
-    </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+    <a class="top-link" href="#main-content">Back to the top ↑</a>
   </main>
 </Layout>
 <style>
-  @reference '../styles/global.css';
-
-  #main-content.history-page {
-    box-sizing: border-box;
-    width: min(100%, 70ch);
-    margin: 0 auto;
-    padding: 3rem 1rem 6rem;
-    gap: 1.25rem;
+  #main-content.site-container {
+    max-width: 58rem;
+    gap: 2.5rem;
+    padding-top: clamp(2.25rem, 6vw, 5rem);
   }
-
-  .history-title {
-    margin: 0 0 0.75rem;
-    font: 400 clamp(2.5rem, 7vw, 4.5rem) / 1.1 var(--font-display);
+  h1 {
+    font: 300 clamp(2.2rem, 5.4vw, 4rem)/1.18 var(--font-display);
+    letter-spacing: -0.04em;
   }
-
-  .line {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0.4rem;
-    z-index: -1;
-    width: 1px;
-    background: var(--color-line);
+  .lead {
+    margin: 1.15rem 0;
   }
-
-  .year {
-    position: sticky;
-    top: 0.5rem;
-    z-index: 90;
-    display: block;
-    margin: 0 -0.75rem;
-    border: 1px solid var(--color-line);
-    padding: 0.5rem 1.25rem;
-    background: var(--color-bg);
-    color: var(--color-accent);
-    font: 1.4rem var(--font-display);
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.35rem;
   }
-
-  .year a {
-    color: inherit;
+  nav a,
+  .top-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 0.95rem var(--font-mono);
     text-decoration: none;
   }
-
-  .year:not(:first-child) {
-    margin-top: 3rem;
+  nav a:hover,
+  .top-link:hover {
+    text-decoration: underline;
   }
-
-  .month-heading {
-    margin: 0;
+  section {
+    display: grid;
+    grid-template-columns: 1fr 4.4fr;
+    gap: 1.5rem;
+    border-top: 1px solid var(--color-line);
   }
-
-  .month {
+  h2 {
+    font: 300 2rem/1.3 var(--font-display);
+    padding-top: 1.3rem;
+  }
+  h2 a {
     display: inline-block;
-    margin-left: 2.5rem;
-    border-radius: 0.25rem;
-    padding: 0.125rem 0.5rem;
+    min-height: 44px;
+    position: sticky;
+    top: 1.2rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  ul {
+    min-width: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--color-line);
+  }
+  .record {
+    display: block;
+    padding: 1.7rem 0;
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .details {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem 0.95rem;
+    flex-wrap: wrap;
     color: var(--color-muted);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .details span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+  .details span::before {
+    content: '';
+    width: 0.23rem;
+    height: 0.23rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .guest {
+    color: var(--color-lavender);
     font-weight: 500;
   }
-
-  .month:hover {
-    background: var(--color-surface);
-    color: var(--color-text);
+  h3 {
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.35;
+    margin: 0.48rem 0;
   }
-
-  .record {
-    --record-accent: transparent;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    overflow: visible;
-    border: 1px solid var(--color-line);
-    padding-block: 0.75rem;
-    background: var(--color-surface);
-    color: var(--color-text);
-    text-decoration: none;
-    box-shadow: none;
-    transition: border-color 0.2s ease;
+  .record:is(:hover, :focus-visible) h3 {
+    color: var(--color-lavender);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
-
-  .record:hover {
-    border-color: var(--color-accent);
-  }
-
-  .record > div {
-    font-size: 1rem;
-  }
-
-  .record > span,
-  .record > p {
+  .record p {
     color: var(--color-muted);
+    max-width: 68ch;
+    line-height: 1.55;
+    font-size: 1.05rem;
   }
-
-  .record::after {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 0.25rem;
-    background: var(--record-accent);
-    content: '';
-  }
-
-  .record.invited {
-    --record-accent: var(--color-accent);
-    margin-left: -0.75rem;
-    padding-left: 0.75rem;
-  }
-
-  .record.invited::after {
-    width: 1.25rem;
-    padding-block: 0.25rem;
-    color: var(--color-bg);
-    content: attr(data-invited);
-    font-size: 0.875rem;
-    text-align: right;
-    text-orientation: sideways;
-    writing-mode: vertical-lr;
-    transform: rotate(180deg);
+  @media (max-width: 700px) {
+    section {
+      display: block;
+    }
+    h2 {
+      font-size: 1.75rem;
+    }
+    .record {
+      padding: 1.25rem 0;
+    }
+    .details,
+    .details span {
+      column-gap: 0.65rem;
+    }
+    .details {
+      font-size: 0.88rem;
+    }
+    nav {
+      column-gap: 1rem;
+    }
   }
 </style>

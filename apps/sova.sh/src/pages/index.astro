@@ -20,40 +20,43 @@ const person = {
   <main id="main-content" class="site-container">
     <section class="intro">
       <div>
-        <p class="eyebrow">Sergey Sova &nbsp; / &nbsp; AI systems engineer</p>
-        <h1>Is AI paying off<br />for <em>your team?</em></h1>
+        <p class="eyebrow">AI systems engineer</p>
+        <h1>Hi, I’m <em>Sergey Sova.</em></h1>
         <p class="summary">
-          I help engineering leaders measure what AI coding tools actually save, from the first
-          prompt through review, rework and release.
+          I help engineering teams figure out where AI saves time and where it just moves the work
+          into code review.
+        </p>
+        <p class="intro-note">
+          I’ve spent years building tools for developers and leading teams. These days, I like to
+          start with one task your team does every week and see what actually makes it easier.
         </p>
         <div class="actions">
-          <a class="primary" href="/pilot/">Plan a pilot <span>→</span></a><a href="/tools/roi/"
-            >Calculate ROI</a
-          >
+          <a class="primary" href="/pilot/">How I run a pilot <span aria-hidden="true">→</span></a>
+          <a href="/tools/roi/">Try the calculator</a>
         </div>
       </div>
       <div class="illustration"><Owl /></div>
     </section>
     <section id="work" class="split">
-      <div><p class="eyebrow">Background</p><h2>Selected work</h2></div>
+      <h2>What I’ve worked on</h2>
       <div>
         <article>
           <h3>BigMotion.ai</h3><p>
-            I designed the frontend architecture for an AI video generation pipeline and integrated
-            Cloudflare infrastructure. To assess its economics, I’d start with the cost per
-            successful export, including failed attempts.
+            I designed the frontend for an AI video generation pipeline and integrated Cloudflare.
+            One question I’d ask about any video tool is how much it costs to deliver one finished
+            video, including the attempts that failed.
           </p>
         </article>
         <article>
-          <h3>Engineering leadership</h3><p>
+          <h3>Leading teams at Haiku</h3><p>
             As Deputy CTO at Haiku, I guided five React and TypeScript teams. One of my projects was
             shortening the path from a translation request to a shipped change with Crowdin.
           </p>
         </article>
         <article>
           <h3><a href="https://github.com/effector/patronum">Patronum</a></h3><p>
-            I created this library of reusable operators for Effector. It recorded <a
-              href="https://api.npmjs.org/downloads/point/2026-11-16:2026-12-15/patronum"
+            I built Patronum so developers could reuse common pieces of Effector logic. The library
+            reached <a href="https://api.npmjs.org/downloads/point/2026-11-16:2026-12-15/patronum"
               >1.25 million npm downloads</a
             > from November 16 to December 15, 2026, including automated installs.
           </p>
@@ -61,7 +64,7 @@ const person = {
       </div>
     </section>
     <section class="split">
-      <div><p class="eyebrow">Field notes</p><h2>Start here</h2></div>
+      <h2>Things to try and read</h2>
       <div>
         <article>
           <h3><a href="/pilot/">Can an AI agent beat a simple generator? →</a></h3><p>
@@ -84,11 +87,11 @@ const person = {
       </div>
     </section>
     <section class="split">
-      <h2>Get in touch</h2>
+      <h2>What’s slowing you down?</h2>
       <div>
         <p>
-          Tell me about one recurring engineering task, how often it comes up and where the team
-          loses time. Please leave out private code and customer data.
+          Send me a few lines about the task you’d most like to make easier. A rough description is
+          plenty. Please leave out private code and customer data.
         </p><div class="actions">
           <a class="primary" href="mailto:hello@sova.sh">hello@sova.sh</a>
         </div>
@@ -99,18 +102,21 @@ const person = {
 <style>
   .intro {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: 1.42fr 1fr;
     align-items: center;
-    padding: clamp(4rem, 7.5vw, 7.5rem) 0 2.5rem;
+    padding: clamp(3.5rem, 6vw, 6rem) 0 1rem;
+    gap: 2rem;
   }
   .illustration {
-    background: radial-gradient(ellipse, #ab72ff17, transparent 68%);
-    margin-right: -2%;
+    transform: rotate(5deg);
+    width: 100%;
+    max-width: 28rem;
+    justify-self: center;
   }
   h1 {
-    font: 300 clamp(3.3rem, 6.45vw, 5.9rem)/1.12 var(--font-display);
-    letter-spacing: -0.055em;
-    margin: 1.5rem 0;
+    font: 300 clamp(2.55rem, 4.85vw, 3.95rem)/1.17 var(--font-display);
+    letter-spacing: -0.04em;
+    margin: 1rem 0 1.5rem;
   }
   em {
     color: var(--color-lavender);
@@ -118,13 +124,19 @@ const person = {
   }
   .summary {
     max-width: 46ch;
-    color: #bdbbc4;
-    font-size: clamp(1.13rem, 1.55vw, 1.33rem);
+    color: var(--color-text);
+    font-size: clamp(1.13rem, 1.72vw, 1.45rem);
     line-height: 1.55;
+  }
+  .intro-note {
+    margin-top: 1rem;
+    max-width: 54ch;
+    color: var(--color-muted);
+    font-size: 1.1rem;
   }
   .split {
     border-top: 1px solid var(--color-line);
-    padding: 3.2rem 0 1rem;
+    padding: 2.6rem 0 0;
     display: grid;
     grid-template-columns: 2fr 3fr;
     gap: 2rem;
@@ -142,7 +154,7 @@ const person = {
   h2 {
     font: 300 clamp(2rem, 3vw, 3rem)/1.18 var(--font-display);
     letter-spacing: -0.035em;
-    margin-top: 0.8rem;
+    max-width: 15ch;
   }
   h3 {
     font-size: 1.38rem;
@@ -158,14 +170,17 @@ const person = {
       grid-template-columns: 1fr;
     }
     .intro {
-      padding: 3.2rem 0 0;
+      padding: 2.5rem 0 0;
     }
     .illustration {
-      width: min(80%, 320px);
-      margin: 1.5rem auto 0;
+      width: min(68%, 255px);
+      margin: 0 auto;
     }
     h1 {
-      font-size: clamp(2.45rem, 10.3vw, 4.7rem);
+      font-size: clamp(1.95rem, 9vw, 3.6rem);
+    }
+    h2 {
+      max-width: none;
     }
     .split {
       padding-top: 2rem;
